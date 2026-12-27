@@ -9,14 +9,14 @@
   <body>
     <h1>Warfull</h1>
     <main>
-      <p id="loading">Connexion au siteâ€¦</p>
+      <p id="loading">Connexion au site…</p>
 
       <form id="login" hidden>
         <label>Pseudo ou adresse e-mail <input name="identifier" autocomplete="username" required /></label>
         <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required /></label>
         <label id="code" hidden>Code de double authentification <input name="code" inputmode="numeric" autocomplete="one-time-code" /></label>
         <button class="primary">Se connecter</button>
-        <button type="button" class="link" id="signup">CrÃ©er un compte sur le site</button>
+        <button type="button" class="link" id="signup">Créer un compte sur le site</button>
       </form>
 
       <section id="play" hidden>
@@ -24,11 +24,12 @@
         <button class="primary" id="start">Jouer</button>
         <div id="activity" hidden>
           <p id="status" role="status"></p>
-          <progress id="bar" max="100" value="0" aria-label="TÃ©lÃ©chargement"></progress>
+          <progress id="bar" max="100" value="0" aria-label="Téléchargement"></progress>
           <p id="file"></p>
         </div>
-        <button class="link" id="logout">Se dÃ©connecter</button>
+        <button class="link" id="logout">Se déconnecter</button>
       </section>
+
       <p id="error" role="alert" hidden></p>
     </main>
     <script src="renderer.js"></script>
