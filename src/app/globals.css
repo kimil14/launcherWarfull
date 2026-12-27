@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  --color-nuit: #12170f;
+  --color-tranchee: #1e2619;
+  --color-mousse: #3c4a31;
+  --color-brume: #b9c4b3;
+  --color-craie: #eef2ea;
+  --color-braise: #ff6a1a;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { background: var(--color-nuit); color: var(--color-craie); }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-braise); outline-offset: 3px; }
+}
+
+@layer components {
+  .bouton {
+    @apply inline-flex min-h-11 items-center justify-center bg-braise px-5 font-semibold text-nuit transition-colors hover:bg-[#ff8a47] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .bouton-discret {
+    @apply inline-flex min-h-11 items-center justify-center border border-mousse px-4 font-medium text-craie transition-colors hover:border-brume disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .champ {
+    @apply min-h-11 w-full border border-mousse bg-nuit px-3 text-base text-craie;
+  }
+}

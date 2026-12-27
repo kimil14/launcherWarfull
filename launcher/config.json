@@ -1,0 +1,9 @@
+{
+  "siteUrl": "https://client-demo.fr.nf",
+  "azuriomUrl": "",
+  "root": "launcher-warfull",
+  "minecraft": {
+    "version": "1.21.1",
+    "loader": { "loader": "neoforge", "version": "21.1.211" }
+  }
+}

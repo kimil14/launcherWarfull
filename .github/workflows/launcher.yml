@@ -1,0 +1,62 @@
+name: Compiler le launcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Système
+        type: choice
+        options: [all, windows, linux, macos]
+        default: all
+  push:
+    branches: [main]
+    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+        run: |
+          jq -nc --arg t "$TARGET" '[
+            {target:"windows", os:"windows-latest", file:"Warfull-Launcher-windows.exe"},
+            {target:"linux", os:"ubuntu-latest", file:"Warfull-Launcher-linux.AppImage"},
+            {target:"macos", os:"macos-latest", file:"Warfull-Launcher-macos.dmg"}
+          ] | map(select($t == "all" or .target == $t)) | "matrix=" + ({include: .} | tojson)' -r >> "$GITHUB_OUTPUT"
+      - name: Créer la release si besoin
+        run: gh release view launcher || gh release create launcher --target "$GITHUB_SHA" --title "Launcher" --notes "Dernière version du launcher pour chaque système."
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - run: npm ci
+      - run: node scripts/build.mjs ${{ matrix.target }}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          AZURIOM_URL: ${{ vars.AZURIOM_URL }}
+      - run: gh release upload launcher "dist/${{ matrix.file }}" --clobber

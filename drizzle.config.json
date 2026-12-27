@@ -1,0 +1,7 @@
+{
+  "dialect": "postgresql",
+  "schema": "./src/db/schema.ts",
+  "dbCredentials": {
+    "url": "postgresql://client_demo:616afb03fc4700c16c12c2dd4c878c35a0a5d97c595eca79@127.0.0.1:5432/client_demo_db"
+  }
+}

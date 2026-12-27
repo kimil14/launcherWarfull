@@ -1,0 +1,73 @@
+{
+  "name": "warfull-launcher",
+  "productName": "Warfull Launcher",
+  "version": "1.0.0",
+  "description": "Launcher Minecraft Warfull",
+  "author": "Warfull",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "node scripts/build.mjs windows",
+    "build:linux": "node scripts/build.mjs linux",
+    "build:mac": "node scripts/build.mjs macos"
+  },
+  "build": {
+    "appId": "fr.warfull.launcher",
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "renderer.js",
+      "index.html",
+      "style.css",
+      "fond.jpg",
+      "config.json",
+      "lib/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Warfull-Launcher-windows.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game",
+      "artifactName": "Warfull-Launcher-linux.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Warfull-Launcher-macos.${ext}"
+    }
+  },
+  "dependencies": {
+    "eml-lib": "^2.7.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
