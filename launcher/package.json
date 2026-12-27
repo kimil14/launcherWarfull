@@ -2,6 +2,10 @@
   "name": "warfull-launcher",
   "productName": "Warfull Launcher",
   "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kimil14/launcherWarfull.git"
+  },
   "description": "Launcher Minecraft Warfull",
   "author": "Warfull",
   "private": true,
@@ -14,6 +18,7 @@
     "build:mac": "node scripts/build.mjs macos"
   },
   "build": {
+    "publish": null,
     "appId": "fr.warfull.launcher",
     "files": [
       "main.js",
