@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { Launcher } from 'eml-lib';
 import { createAuth, SessionExpired } from './lib/auth.js';
 import { syncFiles } from './lib/sync.js';
-import { RamSettings } from './lib/ram.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const config = JSON.parse(readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
@@ -17,17 +16,7 @@ let window = null;
 let session = null;
 let playing = false;
 
-// --- Réglage de la RAM (choisi par le joueur, borné selon son PC, sauvegardé) ---
-
-let ramSettings = null;
-function getRamSettings() {
-  // Créé à la première utilisation (après le démarrage d'Electron) :
-  // la valeur sauvegardée est relue dans settings.json, à côté de la session.
-  ramSettings ??= new RamSettings(path.join(app.getPath('userData'), 'settings.json'));
-  return ramSettings;
-}
-
-// --- Session : chiffrée par le système, jamais transmise à la fenêtre ---
+// --- Session : chiffrÃ©e par le systÃ¨me, jamais transmise Ã  la fenÃªtre ---
 
 async function saveSession(value) {
   session = value;
@@ -57,7 +46,7 @@ async function verifySession() {
   }
 }
 
-// --- Fenêtre ---
+// --- FenÃªtre ---
 
 function send(channel, value) {
   if (window && !window.isDestroyed()) window.webContents.send(channel, value);
@@ -83,7 +72,7 @@ function createWindow() {
   window.loadFile(path.join(__dirname, 'index.html'));
 }
 
-// --- Actions demandées par la fenêtre ---
+// --- Actions demandÃ©es par la fenÃªtre ---
 
 function handle(channel, action) {
   ipcMain.handle(channel, async (_event, payload) => {
@@ -116,34 +105,23 @@ handle('logout', async () => {
 
 handle('open-signup', () => shell.openExternal(auth.signupUrl).then(() => ({})));
 
-// --- RAM : la fenêtre demande les limites du PC et envoie le choix du joueur ---
-
-handle('get-ram-settings', async () => getRamSettings().getConfig());
-
-handle('set-ram', async (ramMB) => {
-  const applied = getRamSettings().setRamMB(ramMB);
-  return { ramMB: applied, ramGB: applied / 1024 };
-});
-
 handle('launch-game', async () => {
-  if (playing) throw new Error('Le jeu est déjà lancé.');
+  if (playing) throw new Error('Le jeu est dÃ©jÃ  lancÃ©.');
   if (!session) throw new SessionExpired();
   playing = true;
   try {
-    status('Vérification du compte…');
+    status('VÃ©rification du compteâ€¦');
     const { account } = await verifySession();
 
     const launcher = new Launcher({
       root: config.root,
       account,
       minecraft: config.minecraft,
-      // RAM choisie par le joueur (en Mo, bornée selon son PC — voir lib/ram.js).
-      memory: getRamSettings().launcherMemory,
-      // eml-lib supprimerait les mods qu'elle ne connaît pas : lib/sync.js s'en charge.
+      // eml-lib supprimerait les mods qu'elle ne connaÃ®t pas : lib/sync.js s'en charge.
       cleaning: { enabled: false },
     });
 
-    status('Vérification des mods…');
+    status('VÃ©rification des modsâ€¦');
     await syncFiles({
       siteUrl: config.siteUrl,
       root: launcher.config.root,
@@ -151,12 +129,12 @@ handle('launch-game', async () => {
     });
 
     const steps = {
-      launch_compute_download: 'Vérification de Minecraft…',
-      launch_download: 'Téléchargement de Minecraft…',
-      launch_install_loader: 'Installation de NeoForge…',
-      launch_patch_loader: 'Préparation de NeoForge…',
-      launch_check_java: 'Vérification de Java…',
-      launch_launch: 'Minecraft est lancé. Bon jeu !',
+      launch_compute_download: 'VÃ©rification de Minecraftâ€¦',
+      launch_download: 'TÃ©lÃ©chargement de Minecraftâ€¦',
+      launch_install_loader: 'Installation de NeoForgeâ€¦',
+      launch_patch_loader: 'PrÃ©paration de NeoForgeâ€¦',
+      launch_check_java: 'VÃ©rification de Javaâ€¦',
+      launch_launch: 'Minecraft est lancÃ©. Bon jeu !',
     };
     for (const [event, text] of Object.entries(steps)) launcher.on(event, () => status(text));
     launcher.on('download_progress', ({ total, downloaded }) => {
@@ -172,7 +150,7 @@ handle('launch-game', async () => {
     // launch() se termine quand le joueur ferme le jeu.
     await launcher.launch();
     if (exitCode !== 0) {
-      throw new Error(`Minecraft s’est arrêté (code ${exitCode}). Détails : ${path.join(launcher.config.root, 'logs', 'latest.log')}`);
+      throw new Error(`Minecraft s'est arrÃªtÃ© (code ${exitCode}). DÃ©tails : ${path.join(launcher.config.root, 'logs', 'latest.log')}`);
     }
   } finally {
     playing = false;

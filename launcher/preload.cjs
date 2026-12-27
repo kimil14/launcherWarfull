@@ -8,6 +8,4 @@ contextBridge.exposeInMainWorld('launcher', {
   play: () => ipcRenderer.invoke('launch-game'),
   onStatus: (callback) => ipcRenderer.on('launch-status', (_event, text) => callback(text)),
   onProgress: (callback) => ipcRenderer.on('download-progress', (_event, progress) => callback(progress)),
-  getRamSettings: () => ipcRenderer.invoke('get-ram-settings'),
-  setRam: (ramMB) => ipcRenderer.invoke('set-ram', ramMB),
 });
