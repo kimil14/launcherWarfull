@@ -72,3 +72,33 @@ launcher.restore().then((result) => {
   show('login');
   if (!result.success) showError(result.error);
 });
+
+const ramRange = document.getElementById('ramRange');
+const ramValue = document.getElementById('ramValue');
+const ramInfo = document.getElementById('ramInfo');
+const formatGB = (mb) => `${(mb / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`;
+
+// Au démarrage : limites selon le PC du joueur + valeur sauvegardée
+const cfg = await window.api.getRamSettings(); // ? adaptez au nom exposé par votre preload
+if (cfg.success) {
+  ramRange.min = cfg.minMB;
+  ramRange.max = cfg.maxMB;
+  ramRange.step = cfg.stepMB;
+  ramRange.value = cfg.ramMB; // automatiquement borné côté main
+  ramValue.textContent = formatGB(cfg.ramMB);
+  ramInfo.textContent = `Votre PC : ${cfg.totalGB} Go — au-delà de ${formatGB(cfg.maxMB)}, le système manque de mémoire.`;
+}
+
+// Pendant le déplacement : libellé uniquement
+ramRange.addEventListener('input', () => {
+  ramValue.textContent = formatGB(Number(ramRange.value));
+});
+
+// Au relâchement : sauvegarde (le main re-borne et renvoie la valeur appliquée)
+ramRange.addEventListener('change', async () => {
+  const res = await window.api.setRam(Number(ramRange.value));
+  if (res.success) {
+    ramRange.value = res.ramMB;
+    ramValue.textContent = formatGB(res.ramMB);
+  }
+});
